@@ -2,7 +2,6 @@ package com.example.presentation.crops
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.domain.model.Crop
 import com.example.domain.repository.AgricultureRepository
 import com.example.domain.usecase.GetCropsUseCase
 import com.example.utils.Resource
@@ -81,10 +80,10 @@ class CropsViewModel(
             val matchesQuery = query.isEmpty() ||
                 crop.name.lowercase().contains(query) ||
                 crop.scientificName.lowercase().contains(query) ||
-                crop.category.lowercase().contains(query) ||
-                crop.season.lowercase().contains(query)
+                crop.description.lowercase().contains(query) ||
+                crop.soilType.lowercase().contains(query)
 
-            val matchesCategory = category == null || crop.category.equals(category, ignoreCase = true)
+            val matchesCategory = category == null || crop.category.isBlank() || crop.category.equals(category, ignoreCase = true)
 
             matchesQuery && matchesCategory
         }

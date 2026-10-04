@@ -57,6 +57,18 @@ fun SmartAgriAppShell(
     // Check if bottom bar should be visible
     val isBottomBarVisible = currentRoute in Screen.bottomNavItems.map { it.route }
 
+    fun navigateToTab(route: String) {
+        if (currentRoute != route) {
+            navController.navigate(route) {
+                popUpTo(navController.graph.findStartDestination().id) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    }
+
     Scaffold(
         bottomBar = {
             if (isBottomBarVisible) {
@@ -71,17 +83,7 @@ fun SmartAgriAppShell(
                         val selected = currentRoute == screen.route
                         NavigationBarItem(
                             selected = selected,
-                            onClick = {
-                                if (currentRoute != screen.route) {
-                                    navController.navigate(screen.route) {
-                                        popUpTo(navController.graph.findStartDestination().id) {
-                                            saveState = true
-                                        }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                }
-                            },
+                            onClick = { navigateToTab(screen.route) },
                             icon = {
                                 Icon(
                                     imageVector = if (selected) screen.selectedIcon else screen.unselectedIcon,
@@ -119,10 +121,10 @@ fun SmartAgriAppShell(
                 val homeViewModel: HomeViewModel = viewModel(factory = container.viewModelFactory)
                 HomeScreen(
                     viewModel = homeViewModel,
-                    onNavigateToRecommend = { navController.navigate(Screen.Recommend.route) },
-                    onNavigateToDisease = { navController.navigate(Screen.Disease.route) },
-                    onNavigateToCrops = { navController.navigate(Screen.Crops.route) },
-                    onNavigateToHistory = { navController.navigate(Screen.History.route) },
+                    onNavigateToRecommend = { navigateToTab(Screen.Recommend.route) },
+                    onNavigateToDisease = { navigateToTab(Screen.Disease.route) },
+                    onNavigateToCrops = { navigateToTab(Screen.Crops.route) },
+                    onNavigateToHistory = { navigateToTab(Screen.History.route) },
                     onNavigateToCropDetail = { cropId ->
                         navController.navigate(SubDestinations.cropDetails(cropId))
                     },
@@ -165,7 +167,7 @@ fun SmartAgriAppShell(
                 val historyViewModel: HistoryViewModel = viewModel(factory = container.viewModelFactory)
                 HistoryScreen(
                     viewModel = historyViewModel,
-                    onNavigateToRecommend = { navController.navigate(Screen.Recommend.route) }
+                    onNavigateToRecommend = { navigateToTab(Screen.Recommend.route) }
                 )
             }
 

@@ -1,5 +1,7 @@
 package com.example.data.repository
 
+import android.util.Log
+import com.example.BuildConfig
 import com.example.data.local.dao.CropDao
 import com.example.data.local.dao.RecommendationHistoryDao
 import com.example.data.local.entity.LocalRecommendationEntity
@@ -45,16 +47,16 @@ class AgricultureRepositoryImpl(
 
         try {
             val response = apiService.getCrops(page = page, pageSize = pageSize)
-            if (response.isSuccessful) {
-                val results = response.body()?.results ?: emptyList()
-                if (results.isNotEmpty()) {
-                    cropDao.insertCrops(results.map { it.toEntity() })
+            if (response.isSuccessful && response.body() != null) {
+                val cropDtos = response.body()!!.getCropList()
+                if (cropDtos.isNotEmpty()) {
+                    cropDao.insertCrops(cropDtos.map { it.toEntity() })
                 }
                 val updatedEntities = cropDao.getAllCrops().firstOrNull() ?: emptyList()
                 val domainCrops = if (updatedEntities.isNotEmpty()) {
                     updatedEntities.map { it.toDomain() }
                 } else {
-                    results.map { it.toDomain() }
+                    cropDtos.map { it.toDomain() }
                 }
                 emit(Resource.Success(domainCrops))
             } else {
@@ -81,22 +83,29 @@ class AgricultureRepositoryImpl(
         try {
             val response = apiService.getCropDetails(id)
             if (response.isSuccessful && response.body() != null) {
-                val dto = response.body()!!
-                cropDao.insertCrops(listOf(dto.toEntity()))
-                Resource.Success(dto.toDomain())
+                val responseDto = response.body()!!
+                val cropDto = responseDto.data
+                if (cropDto != null) {
+                    cropDao.insertCrops(listOf(cropDto.toEntity()))
+                    Resource.Success(cropDto.toDomain())
+                } else if (cached != null) {
+                    Resource.Success(cached.toDomain())
+                } else {
+                    Resource.Error("Unable to load crop details.")
+                }
             } else {
                 if (cached != null) {
                     Resource.Success(cached.toDomain())
                 } else {
                     val msg = ApiErrorParser.parseHttpError(response.code(), response.errorBody()?.string())
-                    Resource.Error(msg)
+                    Resource.Error(msg.ifBlank { "Unable to load crop details." })
                 }
             }
         } catch (t: Throwable) {
             if (cached != null) {
                 Resource.Success(cached.toDomain())
             } else {
-                Resource.Error(ApiErrorParser.parseException(t), t)
+                Resource.Error("Unable to load crop details.", t)
             }
         }
     }
@@ -190,8 +199,14 @@ class AgricultureRepositoryImpl(
 
     override suspend fun predictDisease(imageFile: File): Resource<DiseasePrediction> = withContext(Dispatchers.IO) {
         try {
+            if (BuildConfig.DEBUG) {
+                Log.d("DiseaseUpload", "Starting disease prediction upload: filename=${imageFile.name}, size=${imageFile.length()} bytes")
+            }
             val part = ImageCompressor.toMultipartPart(imageFile, partName = "image")
             val response = apiService.predictDisease(part)
+            if (BuildConfig.DEBUG) {
+                Log.d("DiseaseUpload", "Disease prediction response code: ${response.code()}")
+            }
             if (response.isSuccessful && response.body() != null) {
                 Resource.Success(response.body()!!.toDomain())
             } else {

@@ -11,7 +11,7 @@ import com.example.data.local.entity.LocalRecommendationEntity
 
 @Database(
     entities = [CropEntity::class, LocalRecommendationEntity::class],
-    version = 1,
+    version = 3,
     exportSchema = false
 )
 abstract class SmartAgriDatabase : RoomDatabase() {

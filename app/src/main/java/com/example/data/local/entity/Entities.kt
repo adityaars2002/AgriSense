@@ -28,6 +28,9 @@ data class CropEntity(
     val season: String,
     val imageUrl: String?,
     val soilType: String,
+    val waterRequirement: String = "",
+    val fertilizerInformation: String = "",
+    val generalInformation: String = "",
     val cachedTimestamp: Long = System.currentTimeMillis()
 )
 

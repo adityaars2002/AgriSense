@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.io.File
+import java.io.IOException
 
 class DiseaseDetectionViewModel(
     private val detectDiseaseUseCase: DetectDiseaseUseCase,
@@ -33,17 +35,22 @@ class DiseaseDetectionViewModel(
     }
 
     fun analyzePlant() {
-        val uri = _uiState.value.selectedImageUri ?: return
+        val uri = _uiState.value.selectedImageUri
+        if (uri == null) {
+            _uiState.value = _uiState.value.copy(errorMessage = "No image selected. Please select or take a photo.")
+            return
+        }
 
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(
                 isLoading = true,
-                loadingMessage = "Compressing leaf image...",
+                loadingMessage = "Preparing leaf photo for ML analysis...",
                 errorMessage = null
             )
 
+            var compressedFile: File? = null
             try {
-                val compressedFile = ImageCompressor.compressImage(context, uri)
+                compressedFile = ImageCompressor.compressImage(context, uri)
 
                 _uiState.value = _uiState.value.copy(
                     loadingMessage = "Running MobileNetV2 disease inference..."
@@ -68,10 +75,21 @@ class DiseaseDetectionViewModel(
                     }
                 }
             } catch (t: Throwable) {
+                val userFriendlyMessage = when (t) {
+                    is IOException -> t.message ?: "Unable to access the selected image. Please choose another image."
+                    is IllegalArgumentException -> t.message ?: "Unsupported image format."
+                    else -> "Unable to process the image. Please try selecting another photo."
+                }
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
-                    errorMessage = "Failed to process image: ${t.localizedMessage ?: "Invalid image format"}"
+                    errorMessage = userFriendlyMessage
                 )
+            } finally {
+                compressedFile?.let { file ->
+                    if (file.exists()) {
+                        file.delete()
+                    }
+                }
             }
         }
     }

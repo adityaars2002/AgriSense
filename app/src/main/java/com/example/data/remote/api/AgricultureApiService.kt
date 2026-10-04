@@ -1,5 +1,6 @@
 package com.example.data.remote.api
 
+import com.example.data.remote.dto.CropDetailsResponseDto
 import com.example.data.remote.dto.CropDto
 import com.example.data.remote.dto.DiseasePredictionResponseDto
 import com.example.data.remote.dto.PaginatedCropResponseDto
@@ -28,7 +29,7 @@ interface AgricultureApiService {
     @GET("api/v1/crops/{id}/")
     suspend fun getCropDetails(
         @Path("id") id: Int
-    ): Response<CropDto>
+    ): Response<CropDetailsResponseDto>
 
     @POST("api/v1/crops/recommend/")
     suspend fun recommendCrop(

@@ -340,6 +340,14 @@ fun ConfidenceIndicator(
         else -> StatusDiseased
     }
 
+    val formattedPercentage = when {
+        percentage >= 100.0 -> "100.00%"
+        percentage >= 1.0 -> "%.2f%%".format(percentage)
+        percentage >= 0.0001 -> "%.4f%%".format(percentage)
+        percentage >= 0.000001 -> "%.6f%%".format(percentage)
+        else -> "%.8f%%".format(percentage)
+    }
+
     Surface(
         color = color.copy(alpha = 0.12f),
         shape = RoundedCornerShape(20.dp),
@@ -356,7 +364,7 @@ fun ConfidenceIndicator(
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = "%.1f%% Confidence".format(percentage),
+                text = "$formattedPercentage confidence",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 color = color
@@ -421,16 +429,20 @@ fun CropCard(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Surface(
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Text(
-                            text = crop.category,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                        )
+                    val tagText = crop.soilType.takeIf { it.isNotBlank() }
+                        ?: crop.category.takeIf { it.isNotBlank() }
+                    if (!tagText.isNullOrBlank()) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            shape = RoundedCornerShape(8.dp)
+                        ) {
+                            Text(
+                                text = tagText,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
                     }
                 }
 
@@ -444,23 +456,28 @@ fun CropCard(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                val waterText = if (crop.waterRequirement.isNotBlank()) "Water: ${crop.waterRequirement}"
+                else if (crop.season.isNotBlank()) "Season: ${crop.season}"
+                else ""
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = "Season: ${crop.season}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = crop.growthDuration,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Medium
-                    )
+                if (waterText.isNotBlank() || crop.growthDuration.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = waterText,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = crop.growthDuration,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
                 }
             }
         }
@@ -535,7 +552,11 @@ fun DiseasePredictionCard(
     isTopPrediction: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    val statusColor = if (item.isHealthy) StatusHealthy else StatusDiseased
+    val statusColor = when {
+        item.status.equals("healthy", ignoreCase = true) -> StatusHealthy
+        item.status.equals("diseased", ignoreCase = true) -> StatusDiseased
+        else -> MaterialTheme.colorScheme.tertiary
+    }
 
     Card(
         shape = RoundedCornerShape(16.dp),
@@ -571,17 +592,26 @@ fun DiseasePredictionCard(
             Spacer(modifier = Modifier.height(10.dp))
 
             Text(
-                text = item.disease,
+                text = item.diseaseFormatted,
                 style = if (isTopPrediction) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
             Text(
-                text = "Plant Host: ${item.crop}",
+                text = "Crop: ${item.crop}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+
+            if (item.className.isNotBlank()) {
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = "Class: ${item.className}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.outline
+                )
+            }
         }
     }
 }

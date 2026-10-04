@@ -84,7 +84,7 @@ fun CropsScreen(
                 OutlinedTextField(
                     value = uiState.searchQuery,
                     onValueChange = viewModel::onSearchQueryChange,
-                    placeholder = { Text("Search crops, scientific name, season...") },
+                    placeholder = { Text("Search crops, scientific name...") },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Search,
@@ -146,7 +146,7 @@ fun CropsScreen(
             // Content Area
             when {
                 uiState.isLoading && uiState.crops.isEmpty() -> {
-                    LoadingView(message = "Loading crops catalog from server...")
+                    LoadingView(message = "Loading crop catalog from server...")
                 }
                 uiState.errorMessage != null && uiState.crops.isEmpty() -> {
                     ErrorCard(
@@ -156,9 +156,9 @@ fun CropsScreen(
                 }
                 uiState.filteredCrops.isEmpty() -> {
                     EmptyStateView(
-                        title = "No Crops Found",
+                        title = if (uiState.searchQuery.isNotBlank()) "No Crops Found" else "No crops available",
                         description = if (uiState.searchQuery.isNotBlank()) {
-                            "No crops matched '${uiState.searchQuery}'. Try adjusting your search query or filters."
+                            "No crops matched '${uiState.searchQuery}'. Try adjusting your search query."
                         } else {
                             "The crop catalog is currently empty."
                         }
