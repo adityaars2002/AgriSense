@@ -1,0 +1,6 @@
+{
+  "name": "AgriSense",
+  "description": "AgriSense smart agriculture mobile platform for crop recommendations, plant disease detection, crop catalog, and historical analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
