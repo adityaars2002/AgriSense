@@ -93,7 +93,11 @@ fun SmartAgriAppShell(
                             label = {
                                 Text(
                                     text = screen.title,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                 )
                             },
                             colors = NavigationBarItemDefaults.colors(
